@@ -1,7 +1,6 @@
-/* Estilos generales */
 .footer {
   background-color: #050810;
-  color: #94a3b8;
+  color: #44474d;
   padding: 3rem 1.5rem 1.5rem;
   display: flex;
   flex-direction: column;
@@ -10,7 +9,6 @@
   gap: 2rem;
 }
 
-/* Sección del Logo */
 .footer-logo {
   display: flex;
   flex-direction: column;
@@ -24,13 +22,12 @@
 }
 
 .footer-logo p {
-  color: #94a3b8;
+  color: #44474d;
   font-size: 0.9rem;
   line-height: 1.5;
   margin: 0;
 }
 
-/* Sección de Contacto */
 .footer-contact {
   font-style: normal;
   display: flex;
@@ -40,61 +37,27 @@
 }
 
 .footer-contact p {
+  color: #44474d;
+  font-size: 1.1rem;
+  margin: 0 0 0.5rem 0;
+}
+
+.footer-contact p {
   margin: 0;
-  color: #94a3b8;
+  color: #44474d;
   font-size: 0.9rem;
 }
 
-.footer-contact p:first-child {
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: #e2e8f0;
-  margin-bottom: 0.25rem;
-}
-
 .footer-contact a {
-  color: #cbd5e1;
+  color: #44474d;
   text-decoration: underline;
-  transition: color 0.2s ease, opacity 0.2s ease;
+  transition: opacity 0.2s ease;
 }
 
-.footer-contact a:hover,
-.footer-contact a:focus-visible {
-  color: #ffffff;
-  opacity: 0.9;
+.footer-contact a:hover {
+  opacity: 0.8;
 }
 
-/* Redes sociales */
-.footer-social {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 12px;
-}
-
-.footer-social a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 45px;
-  height: 45px;
-  border: 2px solid #3e4147;
-  border-radius: 50%;
-  padding: 0;
-  text-decoration: none;
-  color: #cbd5e1;
-  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease-in-out, color 0.2s ease;
-}
-
-.footer-social a:hover,
-.footer-social a:focus-visible {
-  color: #ffffff;
-  border-color: #64748b;
-  background-color: rgba(255, 255, 255, 0.06);
-  transform: translateY(-2px);
-}
-
-/* Sección (Copyright) */
 .footer-bottom {
   width: 100%;
   max-width: 600px;
@@ -104,6 +67,36 @@
 }
 
 .footer-bottom small {
-  color: #94a3b8;
+  color: #44474d;
   font-size: 0.85rem;
+}
+
+.footer-social {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.footer-social a {
+  color: inherit;
+  transition: opacity 0.2s ease;
+}
+
+.footer-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 45px; 
+  height: 45px;
+  border: 2px solid #3e4147;
+  border-radius: 50%;
+  padding: 0;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease-in-out;
+}
+
+.footer-social a:hover {
+  opacity: 0.7;
 }
