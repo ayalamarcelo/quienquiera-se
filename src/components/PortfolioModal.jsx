@@ -1,56 +1,65 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useEffectEvent } from 'react';
 import '../styles/Modal.css';
 
-export default function Modal({ project, onClose }) {
-  const [currentIndex, setCurrentIndex] = useState(0);
-
+function useLockBodyScroll(isLocked) {
   useEffect(() => {
-    if (!project) return;
+    if (!isLocked) return;
 
     const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-    const originalHtmlOverflow = document.documentElement.style.overflow;
-    const originalBodyOverflow = document.body.style.overflow;
-    const originalPaddingRight = document.body.style.paddingRight;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevPaddingRight = document.body.style.paddingRight;
 
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
-    
     if (scrollbarWidth > 0) {
       document.body.style.paddingRight = `${scrollbarWidth}px`;
     }
 
     return () => {
-      document.documentElement.style.overflow = originalHtmlOverflow;
-      document.body.style.overflow = originalBodyOverflow;
-      document.body.style.paddingRight = originalPaddingRight;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.paddingRight = prevPaddingRight;
     };
-  }, [project]);
+  }, [isLocked]);
+}
 
-  useEffect(() => {
-    setCurrentIndex(0);
-  }, [project]);
-
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
-
-  useEffect(() => {
-    if (!project?.images || project.images.length <= 1) return;
-
-    const interval = setInterval(() => {
-      setCurrentIndex((prevIndex) => (prevIndex + 1) % project.images.length);
-    }, 4000);
-
-    return () => clearInterval(interval);
-  }, [project]);
-
-  if (!project) return null;
+function ModalContent({ project, onClose }) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [loadedMap, setLoadedMap] = useState({});
 
   const images = project.images || (project.image ? [project.image] : []);
+  const isCurrentLoaded = Boolean(loadedMap[currentIndex]);
+
+  useLockBodyScroll(true);
+
+  const handleEscape = useEffectEvent((e) => {
+    if (e.key === 'Escape') onClose();
+  });
+
+  useEffect(() => {
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, []);
+
+  const advanceSlide = useEffectEvent(() => {
+    setCurrentIndex((prev) => (prev + 1) % images.length);
+  });
+
+  useEffect(() => {
+    if (images.length <= 1 || !isCurrentLoaded) return;
+    const id = setInterval(advanceSlide, 4000);
+    return () => clearInterval(id);
+  }, [images.length, currentIndex, isCurrentLoaded]);
+
+  const markAsLoaded = (index) => {
+    setLoadedMap((prev) => (prev[index] ? prev : { ...prev, [index]: true }));
+  };
+
+  const formattedExcerpt = (project.excerpt ?? '').replace(
+    /\*\*(.*?)\*\*/g,
+    '<strong>$1</strong>'
+  );
 
   return (
     <dialog className="modal-overlay" open onClick={onClose}>
@@ -66,18 +75,33 @@ export default function Modal({ project, onClose }) {
 
         <figure className="modal-image-wrapper">
           <section className="modal-carousel">
+            {!isCurrentLoaded && (
+              <div className="modal-skeleton" aria-hidden="true" />
+            )}
+
             <section
               className="carousel-track"
               style={{ transform: `translateX(-${currentIndex * 100}%)` }}
             >
-              {images.map((img, index) => (
-                <img
-                  key={index}
-                  src={img}
-                  alt={`${project.title} imagen ${index + 1}`}
-                  className="modal-image"
-                />
-              ))}
+              {images.map((img, index) => {
+                const nextIndex = (currentIndex + 1) % images.length;
+                const shouldLoad =
+                  index === currentIndex ||
+                  index === nextIndex ||
+                  Boolean(loadedMap[index]);
+
+                return (
+                  <img
+                    key={`${project.id ?? project.title}-${index}`}
+                    src={shouldLoad ? img : undefined}
+                    alt={`${project.title} imagen ${index + 1}`}
+                    className={`modal-image ${loadedMap[index] ? 'is-loaded' : 'is-loading'}`}
+                    fetchPriority={index === currentIndex ? 'high' : 'auto'}
+                    onLoad={() => markAsLoaded(index)}
+                    onError={() => markAsLoaded(index)}
+                  />
+                );
+              })}
             </section>
 
             {images.length > 1 && (
@@ -105,16 +129,17 @@ export default function Modal({ project, onClose }) {
           <h2 className="modal-title">{project.title}</h2>
           <p
             className="modal-excerpt"
-            dangerouslySetInnerHTML={{
-              __html: project.excerpt.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-            }}
+            dangerouslySetInnerHTML={{ __html: formattedExcerpt }}
           />
-
-          <footer className="modal-footer">
-            {/* <time className="post-date">Publicado: {project.date}</time> */}
-          </footer>
         </section>
       </article>
     </dialog>
   );
+}
+
+export default function Modal({ project, onClose }) {
+  if (!project) return null;
+
+  const modalKey = project.id ?? project.title ?? 'modal';
+  return <ModalContent key={modalKey} project={project} onClose={onClose} />;
 }
