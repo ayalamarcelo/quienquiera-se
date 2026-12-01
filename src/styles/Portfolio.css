@@ -121,7 +121,7 @@
   line-height: 1.3;
 }
 
-.featured-excerpt, 
+.featured-excerpt,
 .post-card-excerpt {
   color: var(--text-muted);
   line-height: 1.6;
@@ -135,7 +135,7 @@
   text-overflow: ellipsis;
 }
 
-.featured-footer, 
+.featured-footer,
 .post-card-footer {
   display: flex;
   align-items: center;
@@ -250,4 +250,67 @@
   text-align: center;
   color: var(--text-muted);
   padding: 3rem 0;
+}
+
+/* Carrusel y skeleton del modal */
+.modal-image-wrapper {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+
+.modal-carousel {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background-color: var(--bg-main);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.carousel-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.45s ease;
+}
+
+.modal-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    90deg,
+    var(--accent-badge) 25%,
+    var(--bg-main) 50%,
+    var(--accent-badge) 75%
+  );
+  background-size: 200% 100%;
+  animation: modal-shimmer 1.3s infinite ease-in-out;
+}
+
+.modal-image {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.25s ease;
+}
+
+.modal-image.is-loading {
+  opacity: 0;
+}
+
+.modal-image.is-loaded {
+  opacity: 1;
+}
+
+@keyframes modal-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
