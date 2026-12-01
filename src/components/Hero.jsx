@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import '../styles/Hero.css';
 
@@ -25,7 +24,7 @@ export default function Hero() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 1.15, delay: 0.25, ease: smoothEase }}
                     >
-                        <p>Un espacio donde quienquiera pueda publicarse</p>
+                        Un espacio donde quienquiera pueda publicarse
                     </motion.h3>
 
                     <motion.p
