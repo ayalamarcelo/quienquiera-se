@@ -14,7 +14,6 @@ export default function TextReveal({ children, className = '', href = '#', onCli
       whileFocus="hover"
     >
       <div className="text-reveal-wrapper">
-        {/* Capa 1: Texto visible que sube */}
         <motion.span
           className="text-reveal-item"
           variants={{
@@ -26,7 +25,6 @@ export default function TextReveal({ children, className = '', href = '#', onCli
           {text}
         </motion.span>
 
-        {/* Capa 2: Texto clonado que entra desde abajo */}
         <motion.span
           className="text-reveal-item text-reveal-clone"
           variants={{
