@@ -7,15 +7,23 @@ export default function ServiceModal({ service, onClose }) {
   useEffect(() => {
     if (!service) return;
 
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
     const originalHtmlOverflow = document.documentElement.style.overflow;
     const originalBodyOverflow = document.body.style.overflow;
+    const originalBodyPaddingRight = document.body.style.paddingRight;
 
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
 
     return () => {
       document.documentElement.style.overflow = originalHtmlOverflow;
       document.body.style.overflow = originalBodyOverflow;
+      document.body.style.paddingRight = originalBodyPaddingRight;
     };
   }, [service]);
 
@@ -35,6 +43,9 @@ export default function ServiceModal({ service, onClose }) {
   if (!service) return null;
 
   const isLoaded = imgStatus === 'loaded';
+  const imageSrc = service.imagen?.startsWith('/')
+    ? service.imagen
+    : `/${service.imagen}`;
 
   return (
     <section className="modal-backdrop" onClick={handleClose}>
@@ -63,7 +74,7 @@ export default function ServiceModal({ service, onClose }) {
               </div>
             ) : (
               <img
-                src={service.imagen}
+                src={imageSrc}
                 alt={service.titulo || 'Servicio'}
                 className={`service-image ${isLoaded ? 'is-loaded' : 'is-loading'}`}
                 loading="eager"
