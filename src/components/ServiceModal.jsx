@@ -1,7 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import '../styles/ServiceModal.css';
 
 export default function ServiceModal({ service, onClose }) {
+  const [imgStatus, setImgStatus] = useState('loading');
+
   useEffect(() => {
     if (!service) return;
 
@@ -17,12 +19,22 @@ export default function ServiceModal({ service, onClose }) {
     };
   }, [service]);
 
+  useEffect(() => {
+    if (!service?.imagen) {
+      setImgStatus('error');
+      return;
+    }
+    setImgStatus('loading');
+  }, [service?.imagen]);
+
   const handleClose = (e) => {
     e.stopPropagation();
     if (onClose) onClose();
   };
 
   if (!service) return null;
+
+  const isLoaded = imgStatus === 'loaded';
 
   return (
     <section className="modal-backdrop" onClick={handleClose}>
@@ -41,12 +53,25 @@ export default function ServiceModal({ service, onClose }) {
       >
         <div className="service-banner-wrapper">
           <figure className="service-figure">
-            <img
-              src={service.imagen}
-              alt={service.titulo || 'Servicio'}
-              className="service-image"
-              loading="eager"
-            />
+            {imgStatus === 'loading' && (
+              <div className="service-image-skeleton" aria-hidden="true" />
+            )}
+
+            {imgStatus === 'error' ? (
+              <div className="service-image-fallback">
+                Imagen no disponible
+              </div>
+            ) : (
+              <img
+                src={service.imagen}
+                alt={service.titulo || 'Servicio'}
+                className={`service-image ${isLoaded ? 'is-loaded' : 'is-loading'}`}
+                loading="eager"
+                decoding="async"
+                onLoad={() => setImgStatus('loaded')}
+                onError={() => setImgStatus('error')}
+              />
+            )}
           </figure>
         </div>
 
@@ -66,10 +91,10 @@ export default function ServiceModal({ service, onClose }) {
                 dangerouslySetInnerHTML={{
                   __html: service?.descripcion
                     ? service.descripcion
-                      .replace(/(¿[^?]+\?)/g, '<strong>$1</strong>')
-                      .replace(/(Adicionales:)/g, '<strong>$1</strong>')
-                      .replace(/(Maqueta simple:|Maqueta completa:)/g, '<strong>$1</strong>')
-                      .replace(/\n/g, '<br />')
+                        .replace(/(¿[^?]+\?)/g, '<strong>$1</strong>')
+                        .replace(/(Adicionales:)/g, '<strong>$1</strong>')
+                        .replace(/(Maqueta simple:|Maqueta completa:)/g, '<strong>$1</strong>')
+                        .replace(/\n/g, '<br />')
                     : ''
                 }}
               />
