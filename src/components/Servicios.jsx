@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import ServiceModal from './ServiceModal.jsx';
 import serviciosData from '../data/serviciosData.json';
 import { SlArrowRight } from "react-icons/sl";
@@ -7,6 +7,16 @@ import '../styles/Servicios.css';
 export default function Servicios() {
   const [selectedService, setSelectedService] = useState(null);
   const listaRef = useRef(null);
+
+  useEffect(() => {
+    serviciosData.forEach((servicio) => {
+      if (!servicio?.imagen) return;
+      const img = new Image();
+      img.src = servicio.imagen.startsWith('/')
+        ? servicio.imagen
+        : `/${servicio.imagen}`;
+    });
+  }, []);
 
   const scrollNext = () => {
     if (listaRef.current) {
@@ -43,7 +53,7 @@ export default function Servicios() {
                     {servicio.titulo}
                   </h2>
                   <p className="servicio-card-descripcion">
-                    {servicio.descripcion}
+                    {servicio.servicio}
                   </p>
                 </div>
 
