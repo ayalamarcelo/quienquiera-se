@@ -94,7 +94,7 @@
   padding: 0;
   text-decoration: none;
   color: inherit;
-  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease-in-out;
+  transition: transform 0.2s ease, border-color 0.2s ease-in-out, background-color 0.2s ease-in-out;
 }
 
 .footer-social a:hover {
