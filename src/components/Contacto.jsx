@@ -89,7 +89,7 @@ export default function Contacto() {
             type="text"
             id="nombre"
             name="nombre"
-            placeholder="Ej. Maria García"
+            placeholder="Ej. María García"
             value={formData.nombre}
             onChange={handleChange}
             required
